@@ -20,12 +20,13 @@ where ```IListener``` contains the following method:
 void Notify()
 ```
 
-Each of these methods requires you to pass an object to ReactiveManager. We call these reactive objects. By correctly calling *Evaluate* and *WasRead*, ReactiveManager will build a dependency graph of your reactive objects. Although ReactiveManager remembers which objects you pass to it, it will never leak memory for those objects. We use WeakReference and ConditionalWeakTable to only hold weak references to any reactive objects.
-
-When you call ```WasChanged```, ReactiveManager will call ```Notify``` on all objects that depend on the changed object. 
+Each of the methods from ReactiveManager requires you to pass an object to ReactiveManager. We call these *reactive objects*. By correctly calling *Evaluate* and *WasRead*, ReactiveManager will build a dependency graph of your reactive objects. When you call ```WasChanged```, ReactiveManager will call ```Notify``` on all objects that depend on the changed object. 
 
 #### One notification per evaluation
 An important rule of ReactiveManager is the following: after an object is notified by the ReactiveManager, it will not be notified again until the object is evaluated again. Every time an object changes its value and you're still interesting in this object, then you must evaluate it again to indicate this interest. Simply put, if you've lost interest in an object, then we won't bother you when it changes. Internally this behavior is required because an object's dependencies my change after the object changes its value, and we must re-evaluate the object to again correctly establish its dependencies. To prevent doing any unnecessary work, we leave it up to the user to re-evaluate the object.
+
+#### No memory leaks
+ReactiveManager only stores weak references to object you pass to it, so it will never cause a memory leak. Compare this to events in .NET, where you can easily leak memory when you forget to remove an event handler.
 
 #### Exceptions
 A general rule for implementation of event handlers is that they should not throw any exceptions. For more information on this subject look at [Should event handlers in C# ever raise exceptions?](http://stackoverflow.com/questions/3114543/should-event-handlers-in-c-sharp-ever-raise-exceptions). In the context of ReactiveManager, event handlers are the implementations of ```IListener.Notify```. ReactiveManager deals with exceptions in the following way. If an object changes, all the dependent objects will be notified, even if one or more of them throw an exception. These exceptions are collected and will throw an ```AggregateException``` on the call on ```ReactiveManager.WasChanged```.
