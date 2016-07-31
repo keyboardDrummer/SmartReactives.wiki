@@ -1,5 +1,3 @@
-## Documentation
-
 The SmartReactives API is divided into three layers:
 - Common: the bread and butter of SmartReactives. The central classes are ReactiveVariable and ReactiveExpression.
 - Core: the lowest level API on which the other API's are based. The central class here is ReactiveManager. In 99% of the cases you won't have a reason for using the Core API.
